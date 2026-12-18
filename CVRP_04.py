@@ -189,19 +189,21 @@ def vnd_for_cvrp(route, dict_xy, dist_matrix=None):
     if dist_matrix is None:
         dist_matrix = _matrix_from_dict(dict_xy)
 
-    current_route = list(route)
-    best_route = current_route.copy()
-    best_distance = _route_length(current_route, dist_matrix)
+    best_route = list(route)
+    best_distance = _route_length(best_route, dist_matrix)
 
+    # Standard VND: always explore from the best route found so far; on improvement go back
+    # to the first neighbourhood, otherwise move on to the next one.
     u = 1                                                                           # u es el numero del vecindario en que estoy buscando
     while u <= umax:
-        current_route, current_distance = _best_neighbour(current_route, dist_matrix, available_neigbourhoods[u-1])
+        current_route, current_distance = _best_neighbour(best_route, dist_matrix, available_neigbourhoods[u-1])
 
         current_distance_array.append(round(current_distance,2))
 
         if current_distance < best_distance:
-            best_route = current_route.copy()
+            best_route = current_route
             best_distance = current_distance
+            u = 1
         else:
             u += 1
 

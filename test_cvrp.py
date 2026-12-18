@@ -39,6 +39,20 @@ class NeighbourhoodTests(unittest.TestCase):
             self.assertAlmostEqual(length, cvrp.objective_function(expected, dict_xy), places=9)
 
 
+class VndTests(unittest.TestCase):
+    def test_vnd_returns_local_optimum_for_every_neighbourhood(self):
+        rng = random.Random(7)
+        coords = [(rng.randint(0, 100), rng.randint(0, 100)) for _ in range(20)]
+        dist = cvrp.calculate_distance_matrix(coords)
+        route = list(range(20))
+        rng.shuffle(route)
+        best, length = quiet(cvrp.vnd_for_cvrp, route, dict(enumerate(coords)), dist)
+        self.assertLessEqual(length, cvrp._route_length(route, dist))
+        for positions in cvrp.available_neigbourhoods:
+            _, neighbour_length = cvrp._best_neighbour(best, dist, positions)
+            self.assertGreaterEqual(neighbour_length, length)
+
+
 class SolverTests(unittest.TestCase):
     def load(self, name):
         veh, cap, cust, x, y, demand, *_ = cvrp.read_txt_file(DATA / name)
